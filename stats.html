@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Stats</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Habit Statistics</h1>
+    <table id="habitTable">
+      <thead>
+        <tr>
+          <th>Habit</th>
+          <th>Start Date</th>
+          <th>Days Completed</th>
+          <th>Current Streak</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button id="backBtn">⬅ Back to Tracker</button>
+  </div>
+
+<script>
+  const currentUser = localStorage.getItem("currentUser");
+  if (!currentUser) {
+    window.location.href = "login.html";
+  }
+
+  const users = JSON.parse(localStorage.getItem("users")) || {};
+  const userData = users[currentUser];
+
+  const tbody = document.querySelector("#habitTable tbody");
+
+  function calculateStreak(dates) {
+    if (!dates || dates.length === 0) return 0;
+    const sorted = dates.map(d => new Date(d)).sort((a, b) => a - b);
+    let streak = 1, maxStreak = 1;
+    for (let i = 1; i < sorted.length; i++) {
+      const diff = (sorted[i] - sorted[i - 1]) / (1000 * 60 * 60 * 24);
+      if (diff === 1) streak++;
+      else streak = 1;
+      maxStreak = Math.max(maxStreak, streak);
+    }
+    return maxStreak;
+  }
+
+  userData.habits.forEach(habit => {
+    const tr = document.createElement("tr");
+    const dates = userData.progress[habit] || [];
+    const startDate = userData.startDates[habit] || "Not recorded";
+    const streak = calculateStreak(dates);
+
+    tr.innerHTML = `
+      <td>${habit}</td>
+      <td>${startDate}</td>
+      <td>${dates.length}</td>
+      <td>${streak}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("backBtn").addEventListener("click", () => {
+    window.location.href = "index.html";
+  });
+</script>
+
+</body>
+</html>
